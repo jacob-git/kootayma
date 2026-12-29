@@ -96,6 +96,7 @@ test('sitemap.xml, robots.txt, _headers, and wrangler.jsonc are valid', async ()
   assert.equal(wrangler.main, 'src/worker.js');
   assert.equal(wrangler.observability?.enabled, true);
   assert.equal(wrangler.observability?.traces?.enabled, true);
+  assert.equal(wrangler.assets?.html_handling, 'none');
   const routePatterns = wrangler.routes.map((r) => r.pattern);
   assert.ok(routePatterns.includes('kootayma.com'));
   assert.ok(routePatterns.includes('www.kootayma.com'));
