@@ -6,24 +6,26 @@ Home portal for **kootayma.com**, a personal, noncommercial Christian community 
 - **Kootayma Bible Quiz** (`https://biblequiz.kootayma.com`)
 - **Kootayma Prayer Room** (`https://prayerroom.kootayma.com`)
 
-The site is built as pure static HTML and CSS with zero external trackers, zero cookies, and zero external font CDNs, paired with a small Cloudflare Pages Function that redirects `www.kootayma.com` to the apex domain and refreshes the displayed Bible Quiz question count from the public API.
+Deployed as a Cloudflare Worker with Static Assets (custom domains `kootayma.com` and `www.kootayma.com`), zero external trackers, zero cookies, and zero external font CDNs. The Worker redirects `www.kootayma.com` to the apex domain, attaches security headers, serves branded 404 responses, and refreshes the displayed Bible Quiz question count from the public API.
 
 ## Commands
 
 ```bash
-npm run build   # Build static files into dist/
-npm test        # Build and run automated HTML, SEO, and edge tests
-npm run dev     # Preview locally with Wrangler Pages dev
-npm run deploy  # Build and deploy dist/ to Cloudflare Pages (project: kootayma)
+npm run build            # Build static files into dist/
+npm test                 # Build and run automated HTML, SEO, and Worker tests
+npm run dev              # Preview locally with Wrangler Worker dev
+npm run validate:worker  # Build and dry-run Worker deployment
+npm run deploy           # Build and deploy Worker to Cloudflare
 ```
 
 ## Layout
 
 - `src/apps.mjs`: Canonical catalog of Kootayma applications in English and Malayalam.
-- `scripts/build.mjs`: Generates `dist/index.html`, `dist/ml/index.html`, `dist/404.html`, `dist/sitemap.xml`, and `dist/_routes.json`.
-- `public/`: Stylesheet, brand icons, `robots.txt`, and security `_headers`.
-- `functions/[[path]].js`: Cloudflare Pages edge handler for redirects, 404 responses, and live Bible Quiz count updates.
-- `tests/build.test.mjs`: Offline verification suite for generated markup, metadata, JSON-LD, headers, and edge routing.
+- `src/worker.js`: Cloudflare Worker entry handling redirects, security headers, 404 responses, and live Bible Quiz count updates.
+- `scripts/build.mjs`: Generates `dist/index.html`, `dist/ml/index.html`, `dist/404.html`, and `dist/sitemap.xml`.
+- `public/`: Stylesheet, brand icons, `robots.txt`, and static `_headers`.
+- `wrangler.jsonc`: Cloudflare Worker configuration, observability logs/traces, custom domain routes, and static asset bindings.
+- `tests/build.test.mjs`: Offline verification suite for generated markup, metadata, JSON-LD, headers, Worker config, and routing.
 
 ## License
 

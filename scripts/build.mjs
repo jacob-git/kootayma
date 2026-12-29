@@ -275,14 +275,7 @@ async function build() {
   await writeFile(path.join(DIST_DIR, '404.html'), renderNotFoundPage(), 'utf8');
   await writeFile(path.join(DIST_DIR, 'sitemap.xml'), renderSitemap(), 'utf8');
 
-  const routesConfig = {
-    version: 1,
-    include: ['/*'],
-    exclude: ['/styles.css', '/icons/*', '/robots.txt', '/sitemap.xml', '/404.html'],
-  };
-  await writeFile(path.join(DIST_DIR, '_routes.json'), `${JSON.stringify(routesConfig, null, 2)}\n`, 'utf8');
-
-  console.log('Built kootayma.com static site into dist/ (EN, ML, 404, sitemap.xml, _routes.json).');
+  console.log('Built kootayma.com static site into dist/ (EN, ML, 404, sitemap.xml).');
 }
 
 build().catch((error) => {

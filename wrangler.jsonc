@@ -1,0 +1,29 @@
+{
+  "name": "kootayma",
+  "account_id": "642c6a9db0d9a173131975b8cfa9bf53",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "routes": [
+    {
+      "pattern": "kootayma.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.kootayma.com",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/*", "!/styles.css", "!/icons/*", "!/robots.txt", "!/sitemap.xml"]
+  }
+}

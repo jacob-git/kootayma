@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { onRequest } from '../functions/[[path]].js';
+import worker from '../src/worker.js';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
@@ -28,7 +28,6 @@ test('all expected static files exist in dist/', () => {
     'robots.txt',
     'sitemap.xml',
     '_headers',
-    '_routes.json',
     'icons/kootayma-mark.svg',
     'icons/biblestudy.svg',
     'icons/biblequiz.svg',
@@ -79,7 +78,7 @@ for (const [rel, expectedLang, expectedCanonical] of [
   });
 }
 
-test('sitemap.xml, robots.txt, _headers, and _routes.json are valid', async () => {
+test('sitemap.xml, robots.txt, _headers, and wrangler.jsonc are valid', async () => {
   const sitemap = await readDist('sitemap.xml');
   assert.match(sitemap, /<loc>https:\/\/kootayma\.com\/<\/loc>/);
   assert.match(sitemap, /<loc>https:\/\/kootayma\.com\/ml<\/loc>/);
@@ -92,30 +91,29 @@ test('sitemap.xml, robots.txt, _headers, and _routes.json are valid', async () =
   assert.match(headers, /Content-Security-Policy:.*img-src 'self' data:.*script-src 'none'/);
   assert.match(headers, /Strict-Transport-Security:/);
 
-  const routes = JSON.parse(await readDist('_routes.json'));
-  assert.deepEqual(routes.include, ['/*']);
-  assert.ok(routes.exclude.includes('/styles.css'));
-  assert.ok(routes.exclude.includes('/icons/*'));
+  const wrangler = JSON.parse(await readFile(path.join(ROOT_DIR, 'wrangler.jsonc'), 'utf8'));
+  assert.equal(wrangler.name, 'kootayma');
+  assert.equal(wrangler.main, 'src/worker.js');
+  assert.equal(wrangler.observability?.enabled, true);
+  assert.equal(wrangler.observability?.traces?.enabled, true);
+  const routePatterns = wrangler.routes.map((r) => r.pattern);
+  assert.ok(routePatterns.includes('kootayma.com'));
+  assert.ok(routePatterns.includes('www.kootayma.com'));
+  assert.ok(wrangler.routes.every((r) => r.custom_domain === true));
 });
 
-test('edge function redirects www and /ml/, serves 404, and updates live quiz count', async () => {
+test('Worker redirects www and /ml/, serves 404 with security headers, and updates live quiz count', async () => {
   // www -> apex 301
-  const wwwRes = await onRequest({
-    request: new Request('https://www.kootayma.com/ml?ref=test'),
-    env: {},
-  });
+  const wwwRes = await worker.fetch(new Request('https://www.kootayma.com/ml?ref=test'), {});
   assert.equal(wwwRes.status, 301);
   assert.equal(wwwRes.headers.get('Location'), 'https://kootayma.com/ml?ref=test');
 
   // /ml/ -> /ml 301
-  const slashRes = await onRequest({
-    request: new Request('https://kootayma.com/ml/?ref=1'),
-    env: {},
-  });
+  const slashRes = await worker.fetch(new Request('https://kootayma.com/ml/?ref=1'), {});
   assert.equal(slashRes.status, 301);
   assert.equal(slashRes.headers.get('Location'), 'https://kootayma.com/ml?ref=1');
 
-  // Unknown route -> 404 using dist/404.html
+  // Unknown route -> 404 using dist/404.html with security headers
   const notFoundHtml = await readDist('404.html');
   const assets = {
     fetch: async (req) => {
@@ -129,11 +127,9 @@ test('edge function redirects www and /ml/, serves 404, and updates live quiz co
       return new Response('Not Found', { status: 404 });
     },
   };
-  const missingRes = await onRequest({
-    request: new Request('https://kootayma.com/does-not-exist'),
-    env: { ASSETS: assets },
-  });
+  const missingRes = await worker.fetch(new Request('https://kootayma.com/does-not-exist'), { ASSETS: assets });
   assert.equal(missingRes.status, 404);
+  assert.match(missingRes.headers.get('Content-Security-Policy') || '', /script-src 'none'/);
   assert.match(await missingRes.text(), /Page not found/);
 
   // Live quiz count rewrite with mocked fetch and HTMLRewriter
@@ -154,11 +150,11 @@ test('edge function redirects www and /ml/, serves 404, and updates live quiz co
     transform(res) { return res; }
   };
   try {
-    const homeRes = await onRequest({
-      request: new Request('https://kootayma.com/'),
-      env: { ASSETS: assets, ENABLE_LIVE_STATS: '1' },
-    });
+    const homeRes = await worker.fetch(new Request('https://kootayma.com/'), { ASSETS: assets, ENABLE_LIVE_STATS: '1' });
     assert.equal(homeRes.status, 200);
+    assert.equal(homeRes.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(homeRes.headers.get('X-Frame-Options'), 'SAMEORIGIN');
+    assert.match(homeRes.headers.get('Content-Security-Policy') || '', /img-src 'self' data:/);
     assert.equal(updatedCount, '65,000+');
   } finally {
     globalThis.fetch = originalFetch;
