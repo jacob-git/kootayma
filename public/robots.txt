@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kootayma.com/sitemap.xml

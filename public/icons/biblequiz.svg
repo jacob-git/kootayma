@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Kootayma Bible Quiz</title>
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0%" stop-color="#6b2824"/><stop offset="100%" stop-color="#1c0909"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+    <linearGradient id="glow" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0%" stop-color="#fffbeb"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>
+  </defs>
+  <rect id="tile" width="512" height="512" rx="112" fill="url(#night)"/>
+  <g id="glyph" transform="translate(256 256) scale(0.90) translate(-256 -256)">
+    <path d="M58 118H110V218L198 118H246L160 252L252 394H194L110 286V394H58Z" fill="none" stroke="#ffffff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M376 130C362 120 340 116 322 120V182C340 178 362 182 376 192C390 182 412 178 430 182V120C412 116 390 120 376 130Z" fill="url(#glow)" stroke="url(#gold)" stroke-width="12" stroke-linejoin="round"/>
+    <rect x="372.5" y="128" width="7" height="64" rx="3.5" fill="#92400e"/>
+    <rect x="314" y="193" width="124" height="11" rx="5.5" fill="url(#gold)"/>
+    <text x="272" y="302" fill="#ffffff" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="66" font-weight="900" letter-spacing="1">BIBLE</text>
+    <text x="272" y="388" fill="#fde047" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="76" font-weight="900" letter-spacing="2">QUIZ</text>
+  </g>
+</svg>
