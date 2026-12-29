@@ -57,10 +57,6 @@ function buildStructuredData(locale) {
         url: `${SITE_URL}/`,
         logo: `${SITE_URL}/icons/kootayma-mark.svg`,
         description: SITE_COPY.en.aboutBody,
-        founder: {
-          '@type': 'Person',
-          name: 'Jacob George',
-        },
         sameAs: [
           'https://biblestudy.kootayma.com/',
           'https://biblequiz.kootayma.com/',

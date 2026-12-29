@@ -58,9 +58,10 @@ for (const [rel, expectedLang, expectedCanonical] of [
     assert.match(html, /<footer\b/);
     assert.equal((html.match(/<h1\b/g) || []).length, 1, 'Expected exactly one <h1>');
 
-    // No em dashes or AI mentions
+    // No em dashes, AI mentions, or personal/family names
     assert.doesNotMatch(html, /—/);
     assert.doesNotMatch(html, /\b(ChatGPT|OpenAI|Claude|Gemini|LLM|artificial intelligence|AI-generated|AI assistant)\b/i);
+    assert.doesNotMatch(html, /Jacob|George|Pallattu|ജേക്കബ്|ജോർജ്|പല്ലറ്റ്/i);
 
     const data = extractJsonLd(html);
     assert.equal(data['@context'], 'https://schema.org');
@@ -69,7 +70,7 @@ for (const [rel, expectedLang, expectedCanonical] of [
     const site = data['@graph'].find((item) => item['@type'] === 'WebSite');
     const page = data['@graph'].find((item) => item['@type'] === 'CollectionPage');
     assert.ok(org && site && page);
-    assert.equal(org.founder?.name, 'Jacob George');
+    assert.equal(org.founder, undefined);
 
     const appUrls = page.mainEntity.itemListElement.map((entry) => entry.item.url);
     assert.ok(appUrls.some((u) => u.startsWith('https://biblestudy.kootayma.com/')));

@@ -16,7 +16,8 @@ This repository powers `https://kootayma.com`, the bilingual (English and Malaya
 
 - Keep the site dependency-free, static-first, and offline-friendly (no external font CDNs, no trackers, no cookies).
 - Maintain English (`/`) and Malayalam (`/ml`) parity with valid `canonical`, `hreflang`, and Schema.org `@graph` JSON-LD.
-- Keep governance wording accurate: Kootayma is a personal, noncommercial Christian community initiative operated by Jacob George, not an LLC, corporation, church, or registered nonprofit. Keep Kootayma separate from Pallattu.
+- Never include personal or family names in public Kootayma site pages, metadata, or JSON-LD.
+- Keep governance wording accurate: Kootayma is an independent, noncommercial Christian community initiative, not an LLC, corporation, church, or registered nonprofit.
 - Keep CSP headers compatible with embedded SVG data URIs (`img-src 'self' data:`) and zero client JavaScript (`script-src 'none'`).
 - Keep `compatibility_date` current and keep both `observability.enabled` and `observability.traces.enabled` set to `true` in `wrangler.jsonc`.
 - Always avoid em dashes in prose; use commas, colons, parentheses, or short sentences instead.

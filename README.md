@@ -1,6 +1,6 @@
 # Kootayma
 
-Home portal for **kootayma.com**, a personal, noncommercial Christian community initiative operated by Jacob George. It links the Kootayma family of web applications in English (`/`) and Malayalam (`/ml`):
+Home portal for **kootayma.com**, an independent, noncommercial Christian community initiative. It links the Kootayma family of web applications in English (`/`) and Malayalam (`/ml`):
 
 - **Kootayma Bible Study** (`https://biblestudy.kootayma.com`)
 - **Kootayma Bible Quiz** (`https://biblequiz.kootayma.com`)
